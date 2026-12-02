@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Upload, FileText, Ban, TriangleAlert, CheckCircle2, Phone, Mail, MapPin, HeartHandshake, CalendarOff, Info } from 'lucide-react'
+import { Upload, FileText, Phone, Mail, MapPin, HeartHandshake, CalendarOff, Info } from 'lucide-react'
 import { useStore, fmtDate, stampNow } from '../data/store'
 import { TODAY, addDays } from '../data/seed'
 import { CgRequirement, Requirement, ShownStatus, forCaregiver, readiness, runsOutSoon, shown } from '../data/hr'
-import { AlertBanner, Avatar, Button, CardHead, Chip, ChipTone, Field, Input, Modal, PageHead, Textarea } from '../components/ui'
+import { AlertBanner, Avatar, Button, Chip, ChipTone, Field, GRow, Input, Modal, PageHead, Textarea } from '../components/ui'
 import { useOnline } from '../components/CareActions'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -19,70 +19,49 @@ export default function Me() {
   const items = forCaregiver(g, s.cgReqs)
   const off = s.timeOff.filter(t => t.caregiverId === g.id && t.status === 'Booked').sort((a, b) => b.from.localeCompare(a.from))
   const [sending, setSending] = useState<Requirement | null>(null)
+  const call = hr ? `tel:${hr.phone.replace(/[^\d+]/g, '')}` : undefined
   return (
     <>
-      <PageHead title="My details" crumb="My details" sub={`Your documents, working hours and contact details. ${hr ? `${hr.name} (HR) keeps these — call ${hr.phone} to change anything.` : ''}`} />
-      <div className="card card-pad col" style={{ alignItems: 'center', textAlign: 'center', gap: 6 }}>
+      <PageHead title="My details" />
+      <div className="card profile">
         <Avatar name={g.name} size="lg" />
-        <div className="t-h2" style={{ marginTop: 4 }}>{g.name}</div>
-        <div className="t-small t-muted">{g.type} · {s.branchName(g.branch)} · {g.status === 'Applicant' ? 'joining — not started yet' : `started ${long(g.start)}`}</div>
-        <div style={{ margin: '4px 0' }}><Chip tone={readyTone(r.state)}>{r.state}</Chip></div>
-        <div className="t-small">Trained for: {g.skills.join(', ')}</div>
+        <div className="grow">
+          <div className="t-h2">{g.name}</div>
+          <div className="t-small t-muted">{g.type} · {s.branchName(g.branch)}</div>
+          <div style={{ marginTop: 6 }}><Chip tone={readyTone(r.state)}>{r.state}</Chip></div>
+        </div>
+      </div>
+      {r.blocking.map(b => <AlertBanner key={b} tone="danger" title={b} />)}
+      {r.warnings.map(w => <AlertBanner key={w} tone="warning" title={w} />)}
+
+      <div className="sec-title"><span>Documents</span></div>
+      <div className="group">{items.map(({ def, rec }) => {
+        const st = shown(rec); const soon = runsOutSoon(rec)
+        const canSend = def.checkedBy === 'HR Officer' && (['Missing', 'Rejected', 'Expired'].includes(st) || soon || !!rec?.asked)
+        const sub = st === 'Rejected' && rec?.reason ? `HR: ${rec.reason}` : rec?.asked ? `HR asked: ${rec.asked}` : def.checkedBy === 'Care Supervisor' ? 'With your supervisor' : def.renewMonths === null ? 'No end date' : rec?.expiry ? `Runs out ${long(rec.expiry)}` : 'No date yet'
+        return <GRow key={def.id} icon={FileText} tone={st === 'Checked' && !soon ? 'success' : st === 'Waiting for check' ? 'info' : st === 'Rejected' || st === 'Expired' ? 'danger' : 'warning'} title={def.name} sub={sub} subTone={st === 'Rejected' ? 'danger' : rec?.asked ? 'info' : soon ? 'warning' : undefined}
+          end={<span className="g-end"><Chip tone={tone(st)}>{st}</Chip>{canSend && <Button size="sm" icon={Upload} onClick={() => setSending(def)}>Send</Button>}</span>} />
+      })}</div>
+
+      <div className="sec-title"><span>When I work</span></div>
+      <div className="card card-pad col" style={{ gap: 10 }}>
+        <div className="days">{[1, 2, 3, 4, 5, 6, 0].map(d => <span key={d} className={g.days.includes(d) ? 'on' : ''}>{DAYS[d][0]}</span>)}</div>
+        <div className="t-small t-muted">{g.from} – {g.to} · up to {g.maxHours} h a week</div>
       </div>
 
-      <div className="grid g-main-side" style={{ alignItems: 'start' }}>
-        <div className="col" style={{ gap: 16 }}>
-          <div className="card">
-            <CardHead title="Ready to work?" sub="Worked out by HR from your documents and checks." />
-            <div className="card-body col" style={{ gap: 8 }}>
-              {r.blocking.map(b => <div key={b} className="row t-small" style={{ gap: 8, color: 'var(--status-danger)' }}><Ban size={14} />{b} — you can’t be given visits until this is sorted</div>)}
-              {r.warnings.map(w => <div key={w} className="row t-small" style={{ gap: 8, color: 'var(--status-warning)' }}><TriangleAlert size={14} />{w}</div>)}
-              {r.state === 'Ready to work' && <div className="row t-small" style={{ gap: 8, color: 'var(--status-success)' }}><CheckCircle2 size={14} />Everything is checked and in date.</div>}
-            </div>
-          </div>
-          <div className="card">
-            <CardHead title="My documents and checks" sub="Send a new copy before one runs out. It counts once HR has checked it." />
-            <div className="card-body col" style={{ gap: 8 }}>{items.map(({ def, rec }) => { const st = shown(rec); const soon = runsOutSoon(rec); return (
-              <div key={def.id} className="task-row" style={{ alignItems: 'flex-start' }}>
-                <FileText size={16} color="var(--text-muted)" style={{ marginTop: 2 }} />
-                <div className="grow" style={{ minWidth: 180 }}>
-                  <div className="t-small t-medium">{def.name} {def.blocking && <span className="t-caption t-muted">· needed for visits</span>}</div>
-                  <div className="t-caption t-muted">{def.renewMonths === null ? 'Doesn’t run out' : rec?.expiry ? `Runs out ${long(rec.expiry)}` : 'No date yet'}{rec?.file ? ` · ${rec.file}` : ''}</div>
-                  {rec?.reason && st === 'Rejected' && <div className="t-caption" style={{ color: 'var(--status-danger)' }}>HR: {rec.reason}</div>}
-                  {rec?.asked && <div className="t-caption" style={{ color: 'var(--status-info)' }}>HR asked: {rec.asked}</div>}
-                  {soon && <div className="t-caption" style={{ color: 'var(--status-warning)' }}>Runs out soon — please send the new one.</div>}
-                </div>
-                <Chip tone={tone(st)}>{st}</Chip>
-                {def.checkedBy === 'HR Officer' && (['Missing', 'Rejected', 'Expired'].includes(st) || soon || !!rec?.asked) ? <Button size="sm" icon={Upload} onClick={() => setSending(def)}>Send {rec?.file ? 'a new copy' : 'it'}</Button>
-                  : def.checkedBy === 'Care Supervisor' ? <span className="t-caption t-muted">Done with your supervisor</span> : null}
-              </div>) })}</div>
-          </div>
-        </div>
-        <div className="col" style={{ gap: 16 }}>
-          <div className="card">
-            <CardHead title="When I usually work" />
-            <div className="card-body col" style={{ gap: 10 }}>
-              <div className="row wrap" style={{ gap: 6 }}>{[1, 2, 3, 4, 5, 6, 0].map(d => <Chip key={d} tone={g.days.includes(d) ? 'success' : 'neutral'}>{DAYS[d]}</Chip>)}</div>
-              <div className="t-small">{g.from} – {g.to} · up to {g.maxHours} hours a week</div>
-            </div>
-          </div>
-          <div className="card">
-            <CardHead title="My time off" />
-            <div className="card-body">{off.length === 0 ? <div className="t-small t-muted">None booked.</div> : off.map(t => (
-              <div key={t.id} className="list-row"><CalendarOff size={15} color="var(--text-muted)" /><div className="grow"><div className="t-small t-medium">{long(t.from)}{t.to !== t.from ? ` – ${long(t.to)}` : ''}</div><div className="t-caption t-muted">{t.type}</div></div><Chip tone={t.to < TODAY ? 'neutral' : 'info'}>{t.to < TODAY ? 'Taken' : 'Booked'}</Chip></div>))}
-              <div className="hint" style={{ marginTop: 8 }}>To book time off, call {hr?.name ?? 'HR'}{hr ? ` on ${hr.phone}` : ''}. Your visits on those days are moved by the office.</div></div>
-          </div>
-          <div className="card">
-            <CardHead title="My contact details" />
-            <div className="card-body"><dl className="kv" style={{ gridTemplateColumns: '90px 1fr' }}>
-              <dt>Phone</dt><dd className="row" style={{ gap: 6 }}><Phone size={13} />{g.phone}</dd>
-              <dt>Email</dt><dd className="row" style={{ gap: 6 }}><Mail size={13} />{g.email}</dd>
-              <dt>Address</dt><dd className="row" style={{ gap: 6, alignItems: 'flex-start' }}><MapPin size={13} style={{ marginTop: 3 }} />{g.address}</dd>
-              <dt>Emergency</dt><dd className="row" style={{ gap: 6, alignItems: 'flex-start' }}><HeartHandshake size={13} style={{ marginTop: 3 }} /><span>{g.emergency.name} ({g.emergency.relationship})<div className="t-caption t-muted">{g.emergency.phone}</div></span></dd>
-            </dl><div className="row t-caption t-muted" style={{ gap: 6, marginTop: 10 }}><Info size={12} />Something wrong? Call HR to change it.</div></div>
-          </div>
-        </div>
+      <div className="sec-title"><span>Time off</span></div>
+      <div className="group">{off.length === 0 ? <GRow icon={CalendarOff} title="None booked" /> : off.map(t => (
+        <GRow key={t.id} icon={CalendarOff} title={`${long(t.from)}${t.to !== t.from ? ` – ${long(t.to)}` : ''}`} sub={t.type} end={<Chip tone={t.to < TODAY ? 'neutral' : 'info'}>{t.to < TODAY ? 'Taken' : 'Booked'}</Chip>} />))}</div>
+
+      <div className="sec-title"><span>Contact</span></div>
+      <div className="group">
+        <GRow icon={Phone} title={g.phone} />
+        <GRow icon={Mail} title={g.email} />
+        <GRow icon={MapPin} title={g.address} />
+        <GRow icon={HeartHandshake} title={`${g.emergency.name} (${g.emergency.relationship})`} sub={g.emergency.phone} />
       </div>
+
+      <div className="group"><GRow icon={Info} tone="info" title="Time off or a change?" sub={hr ? `Call ${hr.name}, HR` : 'Call HR'} href={call} end={call ? <span className="link-btn">Call</span> : undefined} /></div>
       {sending && <SendDocument def={sending} rec={s.cgReqs.find(x => x.caregiverId === g.id && x.reqId === sending.id)} onClose={() => setSending(null)} />}
     </>
   )
@@ -113,14 +92,14 @@ export function SendDocument({ def, rec, onClose }: { def: Requirement; rec?: Cg
     s.toast(`${def.name} sent. HR will check it.`); onClose()
   }
   return (
-    <Modal title={`Send ${def.name}`} sub="Take a clear photo of the whole document, or choose the file." onClose={onClose}
+    <Modal title={`Send ${def.name}`} sub="A clear photo of the whole page." onClose={onClose}
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button icon={Upload} disabled={busy} onClick={save}>{busy ? 'Sending…' : 'Send to HR'}</Button></>}>
-      <Field label="Photo or file" required error={tried && errFile ? errFile : undefined} helper="Photo, PDF or Word. Up to 10 MB.">
+      <Field label="Photo or file" required error={tried && errFile ? errFile : undefined} helper="Photo, PDF or Word, up to 10 MB">
         <input type="file" accept="image/*,.pdf,.doc,.docx" capture="environment" onChange={e => setFile(e.target.files?.[0] ?? null)} />
       </Field>
-      {def.renewMonths !== null && <Field label="Runs out on" required error={tried && errExp ? errExp : undefined} helper="The date printed on the document."><Input type="date" min={addDays(1)} value={expiry} onChange={e => setExpiry(e.target.value)} error={tried && !!errExp} /></Field>}
-      <Field label="Note for HR" helper="Optional."><Textarea value={note} onChange={e => setNote(e.target.value)} placeholder="For example: renewed early at the clinic" /></Field>
-      <AlertBanner tone="info" title="HR checks it first">It shows as “Waiting for check” until HR has looked at it.{rec?.file ? (rec.status === 'Checked' && !runsOutSoon(rec) ? ' Your old copy is kept.' : rec.status === 'Checked' ? ' Your old copy still counts until then.' : ' Your old copy is kept.') : ''}</AlertBanner>
+      {def.renewMonths !== null && <Field label="Runs out on" required error={tried && errExp ? errExp : undefined}><Input type="date" min={addDays(1)} value={expiry} onChange={e => setExpiry(e.target.value)} error={tried && !!errExp} /></Field>}
+      <Field label="Note for HR (optional)"><Textarea value={note} onChange={e => setNote(e.target.value)}  /></Field>
+      <div className="hint">HR checks it before it counts.{rec?.file ? (rec.status === 'Checked' && runsOutSoon(rec) ? ' Your old copy counts until then.' : ' Your old copy is kept.') : ''}</div>
     </Modal>
   )
 }

@@ -47,7 +47,7 @@ export default function Shell() {
         </header>
       )}
       <div className="scroll" ref={scroller}>
-        {s.offline && <AlertBanner tone="danger" title="No internet connection">You can look at your visits, but nothing can be saved until you’re back online.</AlertBanner>}
+        {s.offline && <AlertBanner tone="danger" title="No internet — nothing can be saved" />}
         <Outlet />
       </div>
       {!detail && (
@@ -61,7 +61,7 @@ export default function Shell() {
       <Toasts />
 
       {sheet === 'bell' && (
-        <Modal title="Alerts" sub="Reading an alert doesn’t fix the problem — it stays on your list until it’s sorted." onClose={() => setSheet(null)}
+        <Modal title="Alerts" onClose={() => setSheet(null)}
           footer={<button className="btn btn-secondary" disabled={!unread} onClick={() => s.setInbox(i => i.map(n => ({ ...n, read: true })))}>Mark all as read</button>}>
           <div className="col" style={{ gap: 0 }}>
             {s.inbox.map(n => (
@@ -86,8 +86,8 @@ export default function Shell() {
           </div>
         </Modal>)}
 
-      {confirm === 'out' && <ConfirmDialog title="Log out of CORLIVA?" text="You will need your email, password and security code to sign back in." confirm="Log out" onClose={() => setConfirm(null)} onConfirm={() => { s.signOut(); nav('/login') }} />}
-      {confirm === 'reset' && <ConfirmDialog title="Reset demo data?" text="All changes you made in this working design will be removed and the original sample data comes back. You stay signed in." confirm="Reset demo data" danger onClose={() => setConfirm(null)} onConfirm={resetDemoData} />}
+      {confirm === 'out' && <ConfirmDialog title="Log out of CORLIVA?" text="You’ll need your password and a code to sign back in." confirm="Log out" onClose={() => setConfirm(null)} onConfirm={() => { s.signOut(); nav('/login') }} />}
+      {confirm === 'reset' && <ConfirmDialog title="Reset demo data?" text="Your changes go and the sample data comes back." confirm="Reset demo data" danger onClose={() => setConfirm(null)} onConfirm={resetDemoData} />}
     </div>
   )
 }

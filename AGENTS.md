@@ -21,7 +21,8 @@ From the BRD (VIS-01 to VIS-11, User Flow 3): a **phone-friendly web app** (no n
 - Detail screens (a visit, an incident) hide the tab bar and start with a round **Back** button. The visit screen has a **sticky action bar** at the bottom with the one next thing to do (Check in now → Check out now → Send record / Send again) and a small "Report a problem".
 - **Every pop-up is a bottom sheet** (grab handle, slides up). Alerts and the account menu are sheets too. Settings is reached from the account sheet.
 - Tabs on Visits and Incidents are a rounded segmented control.
-- Cards: white, 1px border `#E5EAF1`, radius 20px. Visit cards have a coloured left edge (green approved, blue coming up / sent, amber not sent yet, red sent back). Big buttons are 56px tall; inputs 50px with 16px text (no zoom on phones).
+- Cards: white, 1px border `#E5EAF1`, radius 20px. Visit cards have a coloured left edge (green approved, blue coming up / sent, amber not sent yet, red sent back). Big buttons are 54px tall; inputs 50px with 16px text (no zoom on phones).
+- **Clean and minimal**: no text bigger than **20px** (screen titles and greeting 20px, card titles 15–17px, body 15px, small 13–14px). Short labels only — no long explanations on screen. Details sit in **grouped lists** (`GRow` in `ui.tsx`: icon tile, title, short line, chip or Call link on the right). Section names are small grey labels above each list.
 - Primary action colour `--action-primary #0E66D4`. Status colours: success `#18794A`, warning `#9A5B00`, danger `#C0322B`, each with a soft background.
 - Status is always a **word plus a colour** (chips), never colour alone.
 - Every token is in `:root` at the top of `src/styles.css`. Use the variables; don't hard-code new colours.

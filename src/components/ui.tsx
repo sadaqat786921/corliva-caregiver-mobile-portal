@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useRef, useState, InputHTMLAttributes, SelectHTMLAttributes } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, CheckCircle2, Info, X, XCircle, MoreHorizontal, LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronRight as ChevronRightIcon, Info, X, XCircle, MoreHorizontal, LucideIcon } from 'lucide-react'
 import { useStore } from '../data/store'
 
 type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-solid'
@@ -110,12 +110,12 @@ export function AlertBanner({ tone, title, children, action }: { tone: 'danger' 
   )
 }
 
-export function EmptyState({ icon: Icon, tone = 'success', title, text, action }: { icon: LucideIcon; tone?: ChipTone; title: string; text: string; action?: ReactNode }) {
+export function EmptyState({ icon: Icon, tone = 'success', title, text, action }: { icon: LucideIcon; tone?: ChipTone; title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="empty">
       <div className={`stat-icon tone-${tone}`}><Icon /></div>
       <div className="t-h3">{title}</div>
-      <div className="t-small t-muted" style={{ maxWidth: 360 }}>{text}</div>
+      {text && <div className="t-small t-muted" style={{ maxWidth: 360 }}>{text}</div>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   )
@@ -266,4 +266,17 @@ export function usePaged<T>(items: T[], size = 8) {
   const p = Math.min(page, pages)
   const slice = items.slice((p - 1) * size, p * size)
   return { slice, page: p, pages, total: items.length, from: items.length ? (p - 1) * size + 1 : 0, to: Math.min(p * size, items.length), setPage }
+}
+
+/** One row in a clean grouped list. */
+export function GRow({ icon: Icon, tone, title, sub, subTone, end, onClick, href, chevron }: { icon?: LucideIcon; tone?: string; title: ReactNode; sub?: ReactNode; subTone?: 'danger' | 'warning' | 'info'; end?: ReactNode; onClick?: () => void; href?: string; chevron?: boolean }) {
+  const inner = <>
+    {Icon && <span className={`g-ico ${tone ? `tone-${tone}` : ''}`}><Icon /></span>}
+    <span className="g-main"><span className="g-title">{title}</span>{sub && <span className={`g-sub ${subTone ?? ''}`}>{sub}</span>}</span>
+    {end}
+    {chevron && <ChevronRightIcon className="chev" size={18} />}
+  </>
+  if (href) return <a className="g-row" href={href}>{inner}</a>
+  if (onClick) return <button className="g-row" onClick={onClick}>{inner}</button>
+  return <div className="g-row">{inner}</div>
 }

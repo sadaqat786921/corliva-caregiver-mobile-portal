@@ -23,19 +23,18 @@ export default function Visits() {
 
   return (
     <>
-      <PageHead title="My visits" sub="Only your own visits. Tap a visit to see the client, the tasks and to check in." />
+      <PageHead title="My visits" />
       <Tabs value={tab} onChange={t => setParams(t === 'coming' ? {} : { tab: t }, { replace: true })} tabs={[
         { id: 'coming', label: 'Coming up', count: lists.coming.length },
         { id: 'send', label: 'To finish', count: lists.send.length },
         { id: 'past', label: 'Done', count: lists.past.length },
       ]} />
-      {lists[tab].length === 0 ? <div className="card"><EmptyState icon={tab === 'send' ? CheckCircle2 : CalendarDays} title={tab === 'send' ? 'Nothing to finish' : 'No visits here'} text={tab === 'send' ? 'Every record is sent.' : tab === 'coming' ? 'The office will add your visits here.' : 'Sent and approved visits appear here.'} /></div> :
+      {lists[tab].length === 0 ? <div className="card"><EmptyState icon={tab === 'send' ? CheckCircle2 : CalendarDays} title={tab === 'send' ? 'Nothing to finish' : 'No visits here'}  /></div> :
         days.map(d => (
           <div key={d} className="col" style={{ gap: 10 }}>
-            <div className="sec-title" style={{ margin: '6px 4px 0' }}><span>{d === TODAY ? 'Today' : fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
+            <div className="sec-title" style={{ margin: '6px 4px 0' }}><span>{d === TODAY ? 'Today' : fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>
             {lists[tab].filter(v => v.date === d).map(v => <VisitCard key={v.id} v={v} from={`/visits${tab === 'coming' ? '' : `?tab=${tab}`}`} />)}
           </div>))}
-      {tab === 'past' && <div className="hint">Sent visits are waiting for your supervisor. If one is sent back, it moves to “To finish”.</div>}
     </>
   )
 }

@@ -13,7 +13,7 @@ function AuthFrame({ children, side }: { children: ReactNode; side?: ReactNode }
         <div className="tag">
           {side ?? <>
             <div className="t-display">Your visits, in your pocket.</div>
-            <p style={{ opacity: .9 }}>See where you’re going, check in and out, tick off the care plan and send your record.</p>
+            <p style={{ opacity: .9 }}>Check in, care, send.</p>
           </>}
         </div>
         <img className="big-c" src="./images/corliva-symbol-light.svg" alt="" aria-hidden />
@@ -52,7 +52,7 @@ export function Login() {
     <AuthFrame>
       <form className="auth-card" onSubmit={verify} noValidate>
         <button type="button" className="link-btn row" style={{ gap: 6, alignSelf: 'flex-start' }} onClick={() => { setStep('details'); setErr(''); setCode('') }}><ArrowLeft size={16} />Back</button>
-        <div><h1 className="t-h1" style={{ fontSize: 26 }}>Enter your security code</h1><p className="t-secondary" style={{ margin: '6px 0 0' }}>We sent a 6-digit code to <b>{email.trim()}</b>.</p></div>
+        <div><h1 className="t-h1">Enter your security code</h1><p className="t-secondary" style={{ margin: '6px 0 0' }}>Sent to <b>{email.trim()}</b></p></div>
         {err && <AlertBanner tone="danger" title="Code not accepted">{err}</AlertBanner>}
         <Field label="Security code"><Input icon={Lock} inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} placeholder="6 numbers" /></Field>
         <button className="btn btn-primary" type="submit" style={{ height: 44 }}>Verify and sign in</button>
@@ -63,7 +63,7 @@ export function Login() {
   return (
     <AuthFrame>
       <form className="auth-card" onSubmit={submit} noValidate>
-        <div><h1 className="t-h1" style={{ fontSize: 26 }}>Welcome back</h1><p className="t-secondary" style={{ margin: '6px 0 0' }}>Sign in to your caregiver workspace at {s.agency.name}.</p></div>
+        <div><h1 className="t-h1">Welcome back</h1><p className="t-secondary" style={{ margin: '6px 0 0' }}>{s.agency.name}</p></div>
         {err && <AlertBanner tone="danger" title="We couldn’t sign you in">{err}</AlertBanner>}
         <Field label="Email address"><Input icon={Mail} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></Field>
         <Field label="Password">
@@ -72,10 +72,10 @@ export function Login() {
         </Field>
         <div className="row between"><label className="check"><input type="checkbox" defaultChecked />Keep me signed in</label><Link to="/forgot" className="t-small t-medium">Forgot password?</Link></div>
         <button className="btn btn-primary" type="submit" style={{ height: 44 }}>Sign in</button>
-        <p className="t-caption t-muted" style={{ textAlign: 'center', margin: 0 }}>Demo: any email and password signs in as Maria Lopez, who already works here. Then security code <b>{DEMO_CODE}</b>.</p>
+        <p className="t-caption t-muted" style={{ textAlign: 'center', margin: 0 }}>Demo: any email and password · code <b>{DEMO_CODE}</b></p>
         <div className="invite-box">
           <MailOpen size={18} color="var(--action-primary)" />
-          <div className="grow"><div className="t-small t-medium">New to {s.agency.name}?</div><div className="t-caption t-muted">HR emails you an invite. Open it to set up your account.</div></div>
+          <div className="grow"><div className="t-small t-medium">New caregiver?</div><div className="t-caption t-muted">Use the invite from HR.</div></div>
           <Link to="/invite" className="btn btn-secondary btn-sm">Open my invite</Link>
         </div>
         <p className="t-caption t-muted" style={{ textAlign: 'center', margin: 0 }}>Demo: the invite is for Amina Yusuf, a new caregiver.{s.invite === 'used' ? <> She has set up her account — sign in with <b>{NEWCOMER.email}</b>.</> : ''}</p>
@@ -95,11 +95,11 @@ export function Forgot() {
         {sent ? <>
           <div className="stat-icon tone-success" style={{ width: 48, height: 48, borderRadius: '50%' }}><CheckCircle2 /></div>
           <h1 className="t-h1">Check your email</h1>
-          <p className="t-secondary" style={{ margin: 0 }}>If <b>{email}</b> has a CORLIVA account, we’ve sent a link to choose a new password. The link works for 1 hour.</p>
+          <p className="t-secondary" style={{ margin: 0 }}>If <b>{email}</b> has an account, a link is on its way. It works for 1 hour.</p>
           <Button variant="secondary" onClick={() => setSent(false)}>Use a different email</Button>
         </> : <form className="col" style={{ gap: 16 }} onSubmit={e => { e.preventDefault(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setErr('Please enter a valid email address.'); return } setSent(true) }} noValidate>
           <h1 className="t-h1">Reset your password</h1>
-          <p className="t-secondary" style={{ margin: 0 }}>Enter the email you use for CORLIVA. We’ll send you a link to choose a new password.</p>
+          <p className="t-secondary" style={{ margin: 0 }}>We’ll email you a link.</p>
           <Field label="Email address" error={err}><Input icon={Mail} type="email" value={email} onChange={e => { setEmail(e.target.value); setErr('') }} error={!!err} autoFocus /></Field>
           <button className="btn btn-primary" type="submit" style={{ height: 44 }}>Send reset link</button>
         </form>}
@@ -128,7 +128,7 @@ export function Invite() {
   const Dots = () => <div className="row" style={{ gap: 6 }}>{steps.map((x, k) => <span key={x} className="t-caption row" style={{ gap: 4, color: k <= at ? 'var(--action-primary)' : 'var(--text-muted)', fontWeight: k === at ? 600 : 400 }}>{k < at ? <Check size={12} /> : <b>{k + 1}</b>}{x}{k < steps.length - 1 && <span className="t-muted" style={{ marginLeft: 2 }}>·</span>}</span>)}</div>
   const side = <>
     <div className="t-display">Welcome to the team.</div>
-    <p style={{ opacity: .9 }}>Set up your account, then send your documents. HR checks them, and once you start work your visits appear here.</p>
+    <p style={{ opacity: .9 }}>Set up your account in 2 minutes.</p>
   </>
   if (s.invite === 'used' && step === 'welcome') return (
     <AuthFrame side={side}>
@@ -144,7 +144,7 @@ export function Invite() {
     <AuthFrame side={side}>
       {step === 'welcome' && <div className="auth-card">
         <Dots />
-        <div><h1 className="t-h1" style={{ fontSize: 26 }}>Hello {g.name.split(' ')[0]}, you’re invited</h1><p className="t-secondary" style={{ margin: '6px 0 0' }}>{hr?.name ?? 'HR'} (HR) invited you to join {s.agency.name}. Check these details are right.</p></div>
+        <div><h1 className="t-h1">Hello {g.name.split(' ')[0]}, you’re invited</h1><p className="t-secondary" style={{ margin: '6px 0 0' }}>From {hr?.name ?? 'HR'} at {s.agency.name}</p></div>
         <dl className="kv" style={{ gridTemplateColumns: '110px 1fr' }}>
           <dt>Name</dt><dd>{g.name}</dd>
           <dt>Email</dt><dd>{g.email}</dd>
@@ -153,13 +153,13 @@ export function Invite() {
           <dt>Branch</dt><dd className="row" style={{ gap: 6 }}><Building2 size={14} />{s.branchName(g.branch)}</dd>
         </dl>
         <Button icon={UserPlus} onClick={() => setStep('password')}>Set up my account</Button>
-        <p className="t-caption t-muted" style={{ margin: 0 }}>Something wrong? Call {hr?.name ?? 'HR'}{hr ? ` on ${hr.phone}` : ''} before you carry on. This invite works for 7 days.</p>
+        <p className="t-caption t-muted" style={{ margin: 0 }}>Something wrong? Call {hr?.name ?? 'HR'}{hr ? ` on ${hr.phone}` : ''}.</p>
         <Link to="/login" className="t-small t-medium row" style={{ gap: 6 }}><ArrowLeft size={16} />Back to sign in</Link>
       </div>}
       {step === 'password' && <form className="auth-card" noValidate onSubmit={e => { e.preventDefault(); setTried(true); if (rules.some(r => !r.ok) || pw !== pw2 || !agree) return; setTried(false); setStep('code') }}>
         <button type="button" className="link-btn row" style={{ gap: 6, alignSelf: 'flex-start' }} onClick={() => setStep('welcome')}><ArrowLeft size={16} />Back</button>
         <Dots />
-        <div><h1 className="t-h1" style={{ fontSize: 26 }}>Choose a password</h1><p className="t-secondary" style={{ margin: '6px 0 0' }}>You’ll sign in with <b>{g.email}</b> and this password.</p></div>
+        <div><h1 className="t-h1">Choose a password</h1><p className="t-secondary" style={{ margin: '6px 0 0' }}>You’ll sign in with <b>{g.email}</b> and this password.</p></div>
         <Field label="Password" required>
           <div className="control"><Lock /><input type={show ? 'text' : 'password'} autoComplete="new-password" value={pw} onChange={e => setPw(e.target.value)} placeholder="New password" autoFocus />
             <button type="button" className="link-btn" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)} style={{ color: 'var(--text-muted)' }}>{show ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>
@@ -173,7 +173,7 @@ export function Invite() {
       {step === 'code' && <form className="auth-card" noValidate onSubmit={e => { e.preventDefault(); if (code.trim() !== DEMO_CODE) return setErr('That code isn’t right. Check the 6 numbers and try again.'); setErr(''); s.setInvite('used'); s.signIn('new'); setStep('done') }}>
         <button type="button" className="link-btn row" style={{ gap: 6, alignSelf: 'flex-start' }} onClick={() => { setStep('password'); setErr('') }}><ArrowLeft size={16} />Back</button>
         <Dots />
-        <div><h1 className="t-h1" style={{ fontSize: 26 }}>Check your phone</h1><p className="t-secondary" style={{ margin: '6px 0 0' }}>We sent a 6-digit code by text to <b>{g.phone}</b>. You’ll use a code like this each time you sign in.</p></div>
+        <div><h1 className="t-h1">Check your phone</h1><p className="t-secondary" style={{ margin: '6px 0 0' }}>Code sent to <b>{g.phone}</b></p></div>
         {err && <AlertBanner tone="danger" title="Code not accepted">{err}</AlertBanner>}
         <Field label="Security code"><Input icon={Smartphone} inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} placeholder="6 numbers" /></Field>
         <button className="btn btn-primary" type="submit" style={{ height: 44 }}>Confirm</button>
@@ -182,7 +182,7 @@ export function Invite() {
       {step === 'done' && <div className="auth-card">
         <div className="stat-icon tone-success" style={{ width: 48, height: 48, borderRadius: '50%' }}><CheckCircle2 /></div>
         <h1 className="t-h1">Your account is ready</h1>
-        <p className="t-secondary" style={{ margin: 0 }}>Next, send your documents. HR checks each one. You can be given visits once HR starts your work.</p>
+        <p className="t-secondary" style={{ margin: 0 }}>Next, send your documents to HR.</p>
         <Button onClick={() => nav('/')}>Send my documents</Button>
       </div>}
     </AuthFrame>

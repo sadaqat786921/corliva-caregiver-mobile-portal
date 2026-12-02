@@ -37,17 +37,17 @@ export function ReportIncident({ visit, onClose, onDone }: { visit?: Visit; onCl
     s.toast(`Reported. ${supervisor} (Care Supervisor) has been told.`); onClose(); onDone(id)
   }
   return (
-    <Modal title="Report a problem" sub={`It goes straight to ${supervisor}. If someone is in danger, call 911 first, then the office.`} onClose={onClose}
+    <Modal title="Report a problem" sub={`Goes to ${supervisor}. Danger? Call 911 first.`} onClose={onClose}
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button icon={TriangleAlert} disabled={busy} onClick={save}>{busy ? 'Sending…' : 'Send report'}</Button></>}>
-      {visit ? <AlertBanner tone="info" title={`About your visit to ${client?.name}`}>{visit.start}–{visit.end}. The report is linked to this visit.</AlertBanner>
+      {visit ? <AlertBanner tone="info" title={`${client?.name} · ${visit.start}–${visit.end}`} />
         : <Field label="Client" required><Select value={f.clientId} onChange={x => setF({ ...f, clientId: x.target.value })} options={mine.map(c => ({ value: c.id, label: c.name }))} /></Field>}
       <Field label="What kind of problem?" required error={tried && e.category ? e.category : undefined}><Select value={f.category} onChange={x => setF({ ...f, category: x.target.value })} error={tried && !!e.category} options={[{ value: '', label: 'Choose…' }, ...lists.incidents.filter(t => t.active).map(t => t.name)]} /></Field>
       <div className="grid g-2">
         <Field label="Was anyone hurt?" required><Select value={f.hurt} onChange={x => setF({ ...f, hurt: x.target.value })} options={['No', 'Yes']} /></Field>
-        <Field label="How serious?" required helper="High = needs action today."><Select value={f.severity} onChange={x => setF({ ...f, severity: x.target.value as Incident['severity'] })} options={['Low', 'Medium', 'High']} /></Field>
+        <Field label="How serious?" required><Select value={f.severity} onChange={x => setF({ ...f, severity: x.target.value as Incident['severity'] })} options={['Low', 'Medium', 'High']} /></Field>
         {!visit && <Field label="When did it happen?" required error={tried && e.date ? e.date : undefined}><Input type="date" max={TODAY} value={f.date} onChange={x => setF({ ...f, date: x.target.value })} error={tried && !!e.date} /></Field>}
       </div>
-      <Field label="What happened?" required error={tried && e.text ? e.text : undefined} helper="Say what you saw and what you did. Keep to the facts."><Textarea autoFocus value={f.text} onChange={x => setF({ ...f, text: x.target.value })} error={tried && !!e.text} placeholder="For example: Harold’s pill box was empty when I arrived. I called his wife." /></Field>
+      <Field label="What happened?" required error={tried && e.text ? e.text : undefined}><Textarea autoFocus value={f.text} onChange={x => setF({ ...f, text: x.target.value })} error={tried && !!e.text} placeholder="What you saw and what you did" /></Field>
     </Modal>
   )
 }
